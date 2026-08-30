@@ -1,0 +1,40 @@
+[
+  {
+    "id": "personal_medication",
+    "priority": "recommended",
+    "category": "health",
+    "when": { "all": [{ "tripDays": { "gt": 0 } }] },
+    "items": [
+      { "labelKey": "item.personal_meds", "reasonKey": "reason.personal_meds" },
+      { "labelKey": "item.basic_first_aid", "reasonKey": "reason.basic_first_aid", "priority": "optional" }
+    ]
+  },
+  {
+    "id": "prescription_english_note",
+    "priority": "optional",
+    "category": "health",
+    "when": { "all": [{ "tripDays": { "gt": 0 } }] },
+    "items": [
+      { "labelKey": "item.prescription_note", "reasonKey": "reason.prescription_note" }
+    ]
+  },
+  {
+    "id": "high_altitude_care",
+    "priority": "recommended",
+    "category": "health",
+    "when": { "all": [{ "placeFlags": { "includesAny": ["high_altitude"] } }] },
+    "items": [
+      { "labelKey": "item.altitude_meds", "reasonKey": "reason.high_altitude" },
+      { "labelKey": "item.strong_sunscreen", "reasonKey": "reason.high_altitude" }
+    ]
+  },
+  {
+    "id": "kids_health_kit",
+    "priority": "recommended",
+    "category": "health",
+    "when": { "all": [{ "companions": { "includesAny": ["family"] } }] },
+    "items": [
+      { "labelKey": "item.child_meds", "reasonKey": "reason.kids_health" }
+    ]
+  }
+]

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "climate_sub_zero",
+    "priority": "recommended",
+    "category": "clothing",
+    "when": { "all": [{ "avgTempC": { "lt": 0 } }] },
+    "items": [
+      { "labelKey": "item.heavy_down_jacket", "reasonKey": "reason.climate_sub_zero" },
+      { "labelKey": "item.thermal_base_layer", "reasonKey": "reason.climate_sub_zero" },
+      { "labelKey": "item.snow_boots", "reasonKey": "reason.climate_sub_zero" },
+      { "labelKey": "item.hand_warmers", "reasonKey": "reason.climate_sub_zero", "priority": "optional" }
+    ]
+  },
+  {
+    "id": "climate_cold_0_10",
+    "priority": "recommended",
+    "category": "clothing",
+    "when": { "all": [{ "avgTempC": { "between": [0, 10] } }] },
+    "items": [
+      { "labelKey": "item.warm_coat", "reasonKey": "reason.climate_cold" },
+      { "labelKey": "item.thermal_base_layer", "reasonKey": "reason.climate_cold" }
+    ]
+  },
+  {
+    "id": "climate_mild_10_18",
+    "priority": "optional",
+    "category": "clothing",
+    "when": { "all": [{ "avgTempC": { "between": [10, 18] } }] },
+    "items": [
+      { "labelKey": "item.light_jacket", "reasonKey": "reason.climate_mild" }
+    ]
+  },
+  {
+    "id": "climate_hot_over_30",
+    "priority": "recommended",
+    "category": "clothing",
+    "when": { "all": [{ "avgTempC": { "gt": 30 } }] },
+    "items": [
+      { "labelKey": "item.breathable_clothing", "reasonKey": "reason.climate_hot" },
+      { "labelKey": "item.sun_hat", "reasonKey": "reason.climate_hot" },
+      { "labelKey": "item.sunscreen", "reasonKey": "reason.climate_hot" }
+    ]
+  },
+  {
+    "id": "rain_gear",
+    "priority": "recommended",
+    "category": "clothing",
+    "when": { "all": [{ "precipitationMm": { "gt": 100 } }] },
+    "items": [
+      { "labelKey": "item.foldable_umbrella", "reasonKey": "reason.rainy_month" },
+      { "labelKey": "item.waterproof_shoes", "reasonKey": "reason.rainy_month", "priority": "optional" }
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "name": "@wayfare/api",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --noEmit",
+    "lint": "tsc -b --noEmit",
+    "test": "vitest run",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^9.4.0",
+    "fastify-plugin": "^4.5.1",
+    "@wayfare/contracts": "workspace:*",
+    "@wayfare/db": "workspace:*",
+    "@wayfare/integrations": "workspace:*",
+    "@wayfare/planning": "workspace:*",
+    "@wayfare/rules": "workspace:*",
+    "fastify": "^4.28.1",
+    "nanoid": "^5.0.7",
+    "pino": "^9.3.2",
+    "uuid": "^10.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "tsx": "^4.19.0",
+    "@types/uuid": "^10.0.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  }
+}

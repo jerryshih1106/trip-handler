@@ -1,0 +1,26 @@
+{
+  "name": "wayfare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wayfare — 一次輸入、一次產出的行程生成器 (spec docs/spec.md)",
+  "packageManager": "pnpm@9.7.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "pnpm -r lint",
+    "dev:api": "pnpm --filter @wayfare/api dev",
+    "dev:web": "pnpm --filter @wayfare/web dev",
+    "db:generate": "pnpm --filter @wayfare/db generate",
+    "db:migrate": "pnpm --filter @wayfare/db migrate",
+    "rules:validate": "pnpm --filter @wayfare/rules validate"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "@vitest/coverage-v8": "^2.0.5",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  }
+}

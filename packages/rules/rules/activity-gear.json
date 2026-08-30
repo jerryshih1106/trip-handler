@@ -1,0 +1,63 @@
+[
+  {
+    "id": "water_activity_swimwear",
+    "priority": "recommended",
+    "category": "gear",
+    "when": {
+      "all": [
+        { "activityTags": { "includesAny": ["water_sports"] } }
+      ]
+    },
+    "items": [
+      { "labelKey": "item.swimwear", "reasonKey": "reason.water_activity" },
+      { "labelKey": "item.quick_towel", "reasonKey": "reason.water_activity" },
+      { "labelKey": "item.dry_bag", "reasonKey": "reason.water_activity", "priority": "optional" },
+      { "labelKey": "item.waterproof_phone_case", "reasonKey": "reason.water_activity", "priority": "optional" }
+    ]
+  },
+  {
+    "id": "hot_spring_kit",
+    "priority": "recommended",
+    "category": "gear",
+    "when": { "all": [{ "activityTags": { "includesAny": ["hot_spring"] } }] },
+    "items": [
+      { "labelKey": "item.small_towel", "reasonKey": "reason.hot_spring" },
+      { "labelKey": "item.hair_tie", "reasonKey": "reason.hot_spring", "priority": "optional" }
+    ]
+  },
+  {
+    "id": "outdoor_sports_kit",
+    "priority": "recommended",
+    "category": "gear",
+    "when": { "all": [{ "activityTags": { "includesAny": ["outdoor_sports"] } }] },
+    "items": [
+      { "labelKey": "item.trail_shoes", "reasonKey": "reason.outdoor_sports" },
+      { "labelKey": "item.daypack", "reasonKey": "reason.outdoor_sports" },
+      { "labelKey": "item.blister_plaster", "reasonKey": "reason.outdoor_sports", "priority": "optional" }
+    ]
+  },
+  {
+    "id": "photography_kit",
+    "priority": "optional",
+    "category": "gear",
+    "when": { "all": [{ "activityTags": { "includesAny": ["photography"] } }] },
+    "items": [
+      { "labelKey": "item.spare_battery", "reasonKey": "reason.photography" },
+      { "labelKey": "item.memory_card", "reasonKey": "reason.photography" }
+    ]
+  },
+  {
+    "id": "cold_wind_deck",
+    "priority": "recommended",
+    "category": "gear",
+    "when": {
+      "all": [
+        { "placeFlags": { "includesAny": ["outdoor_exposed"] } },
+        { "avgTempC": { "lt": 10 } }
+      ]
+    },
+    "items": [
+      { "labelKey": "item.windproof_shell", "reasonKey": "reason.cold_wind_deck" }
+    ]
+  }
+]

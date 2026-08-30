@@ -1,0 +1,38 @@
+[
+  {
+    "id": "passport_validity_6m",
+    "priority": "critical",
+    "category": "documents",
+    "when": { "all": [{ "tripDays": { "gt": 0 } }] },
+    "items": [
+      { "labelKey": "item.passport", "reasonKey": "reason.passport_validity" }
+    ]
+  },
+  {
+    "id": "travel_insurance",
+    "priority": "recommended",
+    "category": "documents",
+    "when": { "all": [{ "tripDays": { "gt": 0 } }] },
+    "items": [
+      { "labelKey": "item.travel_insurance", "reasonKey": "reason.travel_insurance" }
+    ]
+  },
+  {
+    "id": "local_cash_reserve_jp",
+    "priority": "recommended",
+    "category": "documents",
+    "when": { "all": [{ "countryCode": { "in": ["JP"] } }] },
+    "items": [
+      { "labelKey": "item.local_cash", "reasonKey": "reason.cash_heavy_society" }
+    ]
+  },
+  {
+    "id": "card_overseas_notice",
+    "priority": "optional",
+    "category": "documents",
+    "when": { "all": [{ "tripDays": { "gt": 0 } }] },
+    "items": [
+      { "labelKey": "item.card_overseas_notice", "reasonKey": "reason.card_overseas_notice" }
+    ]
+  }
+]

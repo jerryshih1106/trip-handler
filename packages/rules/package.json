@@ -1,0 +1,27 @@
+{
+  "name": "@wayfare/rules",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": { "types": "./src/index.ts", "default": "./dist/index.js" }
+  },
+  "files": ["dist", "rules", "i18n"],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "lint": "tsc -b --noEmit",
+    "validate": "node dist/cli-validate.js"
+  },
+  "dependencies": {
+    "@wayfare/contracts": "workspace:*",
+    "ajv": "^8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  }
+}

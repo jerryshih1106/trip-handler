@@ -1,0 +1,30 @@
+[
+  {
+    "id": "long_trip_laundry",
+    "priority": "optional",
+    "category": "other",
+    "when": { "all": [{ "tripDays": { "gt": 7 } }] },
+    "items": [
+      { "labelKey": "item.laundry_bag", "reasonKey": "reason.long_trip" },
+      { "labelKey": "item.travel_bottles", "reasonKey": "reason.long_trip" }
+    ]
+  },
+  {
+    "id": "religious_site_cover",
+    "priority": "recommended",
+    "category": "clothing",
+    "when": { "all": [{ "placeFlags": { "includesAny": ["religious_site"] } }] },
+    "items": [
+      { "labelKey": "item.shoulder_cover", "reasonKey": "reason.religious_site" }
+    ]
+  },
+  {
+    "id": "family_stroller_note",
+    "priority": "optional",
+    "category": "other",
+    "when": { "all": [{ "companions": { "includesAny": ["family"] } }] },
+    "items": [
+      { "labelKey": "item.stroller_check", "reasonKey": "reason.family_stroller" }
+    ]
+  }
+]

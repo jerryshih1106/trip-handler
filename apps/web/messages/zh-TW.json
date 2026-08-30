@@ -1,0 +1,49 @@
+{
+  "app": { "name": "Wayfare", "tagline": "一次輸入，一次產出的行程生成器" },
+  "form": {
+    "country": "國家",
+    "cities": "城市",
+    "addCity": "新增城市",
+    "nights": "停留天數",
+    "dateMode": "日期方式",
+    "days": "天數",
+    "dates": "起訖日期",
+    "startDate": "出發日",
+    "endDate": "回程日",
+    "pace": "節奏強度",
+    "paceRelaxed": "輕鬆",
+    "paceStandard": "標準",
+    "packedPacked": "緊湊",
+    "activityTags": "想做的事",
+    "companions": "同行組成",
+    "extraRequests": "額外需求（想去的地方、特別安排）",
+    "lodging": "住宿基準點（選填）",
+    "submit": "產生行程",
+    "errCityDays": "每座城市至少需要 1 天"
+  },
+  "stages": {
+    "parsing": "理解需求",
+    "nominating": "挑選景點",
+    "resolving": "確認地點",
+    "clustering": "排定動線",
+    "transit": "計算交通",
+    "fitting": "對齊時刻表",
+    "narrating": "產生清單"
+  },
+  "trip": {
+    "day": "第 {n} 天",
+    "estimated": "時間為估算",
+    "fareUnknown": "票價未提供",
+    "movementHeavy": "移動偏多",
+    "degraded": "此日產生失敗",
+    "retry": "重試",
+    "yourPick": "你的指定",
+    "openInMaps": "在 Google Maps 開啟",
+    "share": "分享",
+    "exportPdf": "匯出 PDF",
+    "checklist": "行前清單",
+    "notices": "注意事項",
+    "aiSuggested": "AI 建議",
+    "critical": "必備"
+  }
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "id": "plug_adapter",
+    "priority": "recommended",
+    "category": "electronics",
+    "when": { "all": [{ "plugMismatch": { "isTrue": true } }] },
+    "items": [
+      { "labelKey": "item.plug_adapter", "reasonKey": "reason.plug_mismatch" }
+    ]
+  },
+  {
+    "id": "power_bank_carry_on",
+    "priority": "optional",
+    "category": "electronics",
+    "when": { "all": [{ "tripDays": { "gt": 0 } }] },
+    "items": [
+      { "labelKey": "item.power_bank", "reasonKey": "reason.power_bank_carry_on" }
+    ]
+  },
+  {
+    "id": "esim_or_roaming",
+    "priority": "recommended",
+    "category": "electronics",
+    "when": { "all": [{ "tripDays": { "gt": 0 } }] },
+    "items": [
+      { "labelKey": "item.esim", "reasonKey": "reason.connectivity" }
+    ]
+  }
+]

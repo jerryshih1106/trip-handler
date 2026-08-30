@@ -1,0 +1,49 @@
+{
+  "app": { "name": "Wayfare", "tagline": "One input, one complete itinerary" },
+  "form": {
+    "country": "Country",
+    "cities": "Cities",
+    "addCity": "Add city",
+    "nights": "Nights",
+    "dateMode": "Date mode",
+    "days": "Days",
+    "dates": "Start / end dates",
+    "startDate": "Departure",
+    "endDate": "Return",
+    "pace": "Pace",
+    "paceRelaxed": "Relaxed",
+    "paceStandard": "Standard",
+    "packedPacked": "Packed",
+    "activityTags": "What you want to do",
+    "companions": "Who's travelling",
+    "extraRequests": "Extra requests (must-visit places, special plans)",
+    "lodging": "Lodging base point (optional)",
+    "submit": "Generate itinerary",
+    "errCityDays": "Each city needs at least 1 day"
+  },
+  "stages": {
+    "parsing": "Understanding your trip",
+    "nominating": "Selecting places",
+    "resolving": "Verifying places",
+    "clustering": "Routing each day",
+    "transit": "Computing transit",
+    "fitting": "Fitting the schedule",
+    "narrating": "Writing notes & checklist"
+  },
+  "trip": {
+    "day": "Day {n}",
+    "estimated": "Time is estimated",
+    "fareUnknown": "Fare not provided",
+    "movementHeavy": "Lots of travel",
+    "degraded": "This day failed to generate",
+    "retry": "Retry",
+    "yourPick": "Your pick",
+    "openInMaps": "Open in Google Maps",
+    "share": "Share",
+    "exportPdf": "Export PDF",
+    "checklist": "Packing checklist",
+    "notices": "Notices",
+    "aiSuggested": "AI suggested",
+    "critical": "Critical"
+  }
+}

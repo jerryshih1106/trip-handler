@@ -1,12 +1,13 @@
 import type { CreateTripRequest, TripBrief, TripDay } from "@wayfare/contracts";
 import { PIPELINE_STAGES, STAGE_LABEL, type StreamEvent } from "@wayfare/contracts";
 import {
-  ClaudeClient,
   CostCeilingError,
+  createLlmClient,
   PlacesClient,
   RoutesClient,
   WeatherClient,
   type IntegrationContext,
+  type LlmClient,
 } from "@wayfare/integrations";
 import {
   buildChecklist,
@@ -48,21 +49,21 @@ export async function* generate(
   deps: OrchestratorDeps,
 ): AsyncGenerator<StreamEvent, void, unknown> {
   const { ctx, cities, tripId } = deps;
-  const claude = new ClaudeClient(ctx);
+  const llm = createLlmClient(ctx);
   const places = new PlacesClient(ctx);
   const routes = new RoutesClient(ctx);
   const weather = new WeatherClient(ctx);
 
   // ---- stage 1: parse ----------------------------------------------------
   yield stageEvent("parsing");
-  const { brief } = await parseIntent(req, cities, claude);
+  const { brief } = await parseIntent(req, cities, llm);
 
   // ---- stage 2: nominate ----------------------------------------------
   yield stageEvent("nominating");
   const [dailyMin, dailyMax] = brief.paceProfile.placesPerDay;
   const needed = brief.totalDays * dailyMax;
   const target = Math.ceil(needed * 1.8); // §F2.1 step 2 candidate pool size
-  const candidates = await nominateCandidates(brief, claude, target);
+  const candidates = await nominateCandidates(brief, llm, target);
 
   // ---- stage 3: resolve --------------------------------------------------
   // Resolve incrementally rather than the whole ×1.8 pool up-front: the pool is
@@ -92,7 +93,7 @@ export async function* generate(
   // pool exhausted and still short → one backfill nomination round
   if (resolveOut.resolved.length < brief.totalDays * dailyMin && resolveOut.successRate >= 0.7) {
     const known = new Set(candidates.map((c) => c.nameLocal));
-    const more = (await nominateCandidates(brief, claude, target)).filter(
+    const more = (await nominateCandidates(brief, llm, target)).filter(
       (c) => !known.has(c.nameLocal),
     );
     resolveOut = mergeResolve(
@@ -172,10 +173,10 @@ export async function* generate(
   );
 
   const [narr, llmSupp] = await Promise.all([
-    writeNarrative(brief, allDays.filter((d) => d.status === "ok"), claude).catch(
+    writeNarrative(brief, allDays.filter((d) => d.status === "ok"), llm).catch(
       () => ({ days: allDays, notices: [] }),
     ),
-    supplementChecklist(brief, ruleCtx, claude).catch(() => [] as LlmSupplementItem[]),
+    supplementChecklist(brief, ruleCtx, llm).catch(() => [] as LlmSupplementItem[]),
   ]);
 
   const merged = mergeNarrative(allDays, narr.days);
@@ -271,10 +272,10 @@ async function safeClimate(
 async function supplementChecklist(
   brief: TripBrief,
   ruleCtx: ReturnType<typeof buildRuleContext>,
-  claude: ClaudeClient,
+  llm: LlmClient,
 ): Promise<LlmSupplementItem[]> {
-  const out = await claude.runTool<{ items: LlmSupplementItem[] }>({
-    model: "claude-haiku-4-5-20251001",
+  const out = await llm.runTool<{ items: LlmSupplementItem[] }>({
+    tier: "fast",
     maxTokens: 1200,
     temperature: 0.3,
     system: [{ type: "text", text: SYSTEM_GUARDRAILS, cache_control: { type: "ephemeral" } }],

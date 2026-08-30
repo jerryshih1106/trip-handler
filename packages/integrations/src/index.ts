@@ -2,7 +2,7 @@ export * from "./base/cache.js";
 export * from "./base/cost.js";
 export * from "./base/call.js";
 export * from "./base/context.js";
-export * from "./claude/client.js";
+export * from "./llm/index.js";
 export * from "./maps/types.js";
 export * from "./maps/places.js";
 export * from "./maps/routes.js";

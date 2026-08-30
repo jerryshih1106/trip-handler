@@ -21,12 +21,27 @@
 | 套件 | 對應規格 | 內容 |
 | --- | --- | --- |
 | `packages/contracts` | §5 §6 F1.2 F8-03 | 唯一的 Zod schema 來源：API 契約、資料模型、`ACTIVITY_TAGS` enum、`LocalizedText`、SSE 事件、RFC 9457 錯誤 |
-| `packages/integrations` | §4.2 §7 §F4 | 外部服務封裝層（逾時／重試／快取／成本計數／trace）。Claude、Places(New)、Routes、Static Maps、Open-Meteo。`WAYFARE_MODE=mock` 有完整離線假實作 |
+| `packages/integrations` | §4.2 §7 §F4 | 外部服務封裝層（逾時／重試／快取／成本計數／trace）。LLM（Claude 或 Gemini，見下）、Places(New)、Routes、Static Maps、Open-Meteo。`WAYFARE_MODE=mock` 有完整離線假實作 |
 | `packages/rules` | §8 F5 | 規則引擎：純函式求值、JSON Schema 驗證、`rules/*.json` 規則庫、`i18n/{locale}.json` 文案分離、LLM 補充合併（R-05/R-06） |
 | `packages/planning` | §F2 §F4 | 七段生成管線協調器（async generator of SSE events）＋演算法：k-means++ 分群、最近鄰＋2-opt、交通模式決策、Routes 呼叫紅線、時刻表對齊、prompt-injection 前置過濾 |
 | `db` | §5 | Drizzle schema（PostgreSQL 16 + PostGIS）、`migrations/0000_init.sql`（含 `merge_guest_into_user` 冪等函式，F7-04） |
 | `apps/api` | §6 F7 | Fastify：所有 §6.1 端點、guest 身分（uuidv7 cookie）、速率限制（F7-06）、SSE 串流、RFC 9457 錯誤處理器 |
 | `apps/web` | F1 F3 F6 F8 | Next.js 15 App Router + next-intl（`/zh-TW` `/en`）：輸入表單、分階段進度、逐日時間軸＋地圖、分享唯讀頁、Intl 格式化 |
+
+## LLM provider（Claude / Gemini 可切換）
+
+管線只透過 `LlmClient.runTool()` 呼叫 LLM，換供應商是 config 不是改碼：
+
+```bash
+LLM_PROVIDER=anthropic   ANTHROPIC_API_KEY=...   # spec 預設（D-01 / §7.1）
+LLM_PROVIDER=gemini      GEMINI_API_KEY=...      # Google Gemini（D-01 deviation）
+```
+
+- `GEMINI_API_KEY` 是 **Google AI Studio** 的 Generative Language API 金鑰，**不是** `GOOGLE_MAPS_SERVER_KEY`，兩者要分開並各自限制。
+- tier 對應：`fast` → haiku-4.5 / gemini-2.5-flash；`smart` → sonnet-5 / gemini-2.5-pro。
+- Gemini 走 function calling（`mode: ANY`）當結構化輸出；`packages/integrations/src/llm/gemini.ts` 的 `toGeminiSchema()` 把 draft-07 JSON Schema 轉成 Gemini 的 OpenAPI 子集（拆掉 `$ref`/`additionalProperties`、`type:[X,"null"]` → `nullable`）。
+- Prompt caching：Anthropic 用 `cache_control`（L-02）；Gemini 2.5 隱式快取，`cachedContentTokenCount` 自動以快取費率計入 `generation_runs`。
+- `mock` 模式兩家都不需要金鑰。
 
 ## 里程碑狀態
 

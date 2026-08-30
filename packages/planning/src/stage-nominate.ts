@@ -1,5 +1,5 @@
 import type { ActivityTag, LocalizedText, TripBrief } from "@wayfare/contracts";
-import type { ClaudeClient } from "@wayfare/integrations";
+import type { LlmClient } from "@wayfare/integrations";
 import { hash01 } from "@wayfare/integrations";
 import { nominateTool, SYSTEM_GUARDRAILS } from "./prompts.js";
 
@@ -17,7 +17,7 @@ export interface Candidate {
 /** §F2.1 step 2 — Candidate Nomination. sonnet, temp 0.6, no coordinates. */
 export async function nominateCandidates(
   brief: TripBrief,
-  claude: ClaudeClient,
+  llm: LlmClient,
   /** how many to ask for: days * dailyMax * 1.8 (spec). */
   targetCount: number,
 ): Promise<Candidate[]> {
@@ -25,8 +25,8 @@ export async function nominateCandidates(
     .sort((a, b) => b[1] - a[1])
     .map(([k]) => k);
 
-  const out = await claude.runTool<{ candidates: Candidate[] }>({
-    model: "claude-sonnet-5",
+  const out = await llm.runTool<{ candidates: Candidate[] }>({
+    tier: "smart",
     maxTokens: 6000,
     temperature: 0.6,
     system: [

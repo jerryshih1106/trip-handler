@@ -1,5 +1,5 @@
 import type { LocalizedText, TripBrief, TripDay, TripNotice } from "@wayfare/contracts";
-import type { ClaudeClient } from "@wayfare/integrations";
+import type { LlmClient } from "@wayfare/integrations";
 import { narrativeTool, SYSTEM_GUARDRAILS } from "./prompts.js";
 
 interface NarrativeOut {
@@ -23,7 +23,7 @@ interface NarrativeOut {
 export async function writeNarrative(
   brief: TripBrief,
   days: TripDay[],
-  claude: ClaudeClient,
+  llm: LlmClient,
 ): Promise<{ days: TripDay[]; notices: TripNotice[] }> {
   const facts = days.map((d) => ({
     dayIndex: d.dayIndex,
@@ -37,8 +37,8 @@ export async function writeNarrative(
     })),
   }));
 
-  const out = await claude.runTool<NarrativeOut>({
-    model: "claude-sonnet-5",
+  const out = await llm.runTool<NarrativeOut>({
+    tier: "smart",
     maxTokens: 8000,
     temperature: 0.4,
     system: [

@@ -4,7 +4,7 @@ import {
   type CreateTripRequest,
   type TripBrief,
 } from "@wayfare/contracts";
-import type { ClaudeClient } from "@wayfare/integrations";
+import type { LlmClient } from "@wayfare/integrations";
 import { sanitizeFreeText } from "./injection.js";
 import { parseIntentTool, SYSTEM_GUARDRAILS } from "./prompts.js";
 
@@ -35,15 +35,15 @@ interface IntentToolOutput {
 export async function parseIntent(
   req: CreateTripRequest,
   cities: CityRef[],
-  claude: ClaudeClient,
+  llm: LlmClient,
 ): Promise<{ brief: TripBrief; injectionRemoved: string[] }> {
   const totalDays = tripDaysOf(req) ?? req.cities.reduce((a, c) => a + c.nights, 0);
   const { clean, removed } = sanitizeFreeText(req.extraRequests);
 
-  let llm: IntentToolOutput = { hardAnchors: [], themeWeights: {} };
+  let extracted: IntentToolOutput = { hardAnchors: [], themeWeights: {} };
   if (clean.length > 0) {
-    llm = await claude.runTool<IntentToolOutput>({
-      model: "claude-haiku-4-5-20251001",
+    extracted = await llm.runTool<IntentToolOutput>({
+      tier: "fast",
       maxTokens: 1500,
       temperature: 0,
       system: [
@@ -67,7 +67,7 @@ export async function parseIntent(
   // F1-04: quick-pick tags become baseline soft weights; LLM can raise them.
   const themeWeights: Record<string, number> = {};
   for (const t of req.activityTags) themeWeights[t] = 1;
-  for (const [k, v] of Object.entries(llm.themeWeights ?? {})) {
+  for (const [k, v] of Object.entries(extracted.themeWeights ?? {})) {
     themeWeights[k] = Math.max(themeWeights[k] ?? 0, clamp01(v));
   }
 
@@ -88,7 +88,7 @@ export async function parseIntent(
     paceProfile: PACE_PROFILE[req.pace],
     dailyStartTime: "09:00",
     companions: req.companions,
-    hardAnchors: (llm.hardAnchors ?? [])
+    hardAnchors: (extracted.hardAnchors ?? [])
       .filter((a) => a.cityIndex < req.cities.length)
       .map((a) => ({
         rawText: a.rawText,

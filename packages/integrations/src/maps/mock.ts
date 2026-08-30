@@ -17,7 +17,7 @@ export function mockResolvePlace(
   const r = hash01(query);
   // ~8% of names "don't exist" so the resolution/backfill path (AC-04) runs.
   if (hash01(`exists:${query}`) < 0.08) return null;
-  const jitter = (seed: string) => (hash01(seed) - 0.5) * 0.08; // ~±4km
+  const jitter = (seed: string) => (hash01(seed) - 0.5) * 0.03; // ~±1.6km
   return {
     googlePlaceId: `mock_${Buffer.from(query).toString("hex").slice(0, 16)}`,
     displayName: query,

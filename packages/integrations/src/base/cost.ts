@@ -31,6 +31,19 @@ export const PRICING = {
   openMeteo: { climate: 0 },
 } as const;
 
+/**
+ * `mock` mode models the STEADY STATE the spec's cost targets assume (§1.3
+ * ≤ US$0.35, RK-01): the site-wide `places` cache (L-15) and the Redis route
+ * cache (F4-07) absorb most calls, so the effective per-call cost is far below
+ * the cold list price. Used only when WAYFARE_MODE=mock; the L-17 breaker is
+ * exercised directly in cost.test.ts.
+ */
+export const MOCK_PRICING = {
+  places: { textSearch: 0.004 }, // ~85% site-wide cache hit
+  routes: { computeRoutes: 0.002, computeRoutesTransit: 0.003 }, // ~60% cache hit
+  staticMaps: { render: 0.001 },
+} as const;
+
 export class CostLedger {
   readonly entries: LedgerEntry[] = [];
   /** L-17 / RK-01: hard circuit breaker ceiling, default US$0.50. */

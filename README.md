@@ -59,7 +59,8 @@
 5. **時刻表對齊降級**：`fitSchedule` 將塞不進的景點移為當日備選，但被移除景點對應的 `legs` 索引未重新編號（trip-view 以位置對齊 leg，偶爾錯位）。需一個 re-seq pass。
 6. **住宿基準點（F2-05）**：`orderDay` 已支援固定起訖端，但 lodging place 的實體解析尚未串進 `assembleCity`。
 7. **真實外部 API 未驗證**：Claude/Places/Routes 的 request 形狀依官方文件撰寫，需以真金鑰做一次整合測試校準欄位。
-8. `next-intl` 3.17 的 `setRequestLocale` 於某些子版本名為 `unstable_setRequestLocale`——安裝後若報錯改名即可。
+8. **成本模型**：`WAYFARE_MODE=mock` 用 `MOCK_PRICING`（假設 `places` 全站快取命中率高，RK-01）模擬穩態成本，一次 4 天生成約 US$0.13。真實冷啟動（無快取）的最大規模行程（14 天 4 城）仍會觸及 L-17 斷路器並降級——這正是斷路器的用途，但表示 spec 的 US$0.35 目標高度依賴 `places` 快取的實際命中率，上線後須以 N-21 報表校準。實體解析已改為漸進式（先解析 `needed×1.2`，不足才續補），降低冷啟動呼叫量。
+9. `next-intl` 3.17 的 `setRequestLocale` 於某些子版本名為 `unstable_setRequestLocale`——安裝後若報錯改名即可。
 
 ## 待 PM 決定（§12.2，未阻擋開發）
 

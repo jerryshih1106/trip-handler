@@ -60,22 +60,45 @@ export async function* generate(
   // ---- stage 2: nominate ----------------------------------------------
   yield stageEvent("nominating");
   const [dailyMin, dailyMax] = brief.paceProfile.placesPerDay;
-  const target = Math.ceil(brief.totalDays * dailyMax * 1.8);
-  let candidates = await nominateCandidates(brief, claude, target);
+  const needed = brief.totalDays * dailyMax;
+  const target = Math.ceil(needed * 1.8); // §F2.1 step 2 candidate pool size
+  const candidates = await nominateCandidates(brief, claude, target);
 
-  // ---- stage 3: resolve (+ 1 backfill round) --------------------------
+  // ---- stage 3: resolve --------------------------------------------------
+  // Resolve incrementally rather than the whole ×1.8 pool up-front: the pool is
+  // headroom, not a work list. Anchors first, then best-guess order; top up from
+  // the pool only if quality filtering leaves us short (RK-01 cost control).
   yield stageEvent("resolving");
-  let resolveOut = await resolveEntities(candidates, brief, cities, places);
-  if (resolveOut.resolved.length < brief.totalDays * dailyMin) {
-    const more = await nominateCandidates(brief, claude, target);
+  const ordered = [...candidates].sort(
+    (a, b) => Number(b.anchor) - Number(a.anchor),
+  );
+  const firstBatch = Math.ceil(needed * 1.2); // ~20% > 8% expected failure rate
+  let cursor = 0;
+  let resolveOut = await resolveEntities(
+    ordered.slice(cursor, (cursor += firstBatch)),
+    brief,
+    cities,
+    places,
+  );
+  while (
+    resolveOut.resolved.length < needed &&
+    resolveOut.successRate >= 0.7 &&
+    cursor < ordered.length
+  ) {
+    const batch = ordered.slice(cursor, (cursor += Math.ceil(needed * 0.3)));
+    const extra = await resolveEntities(batch, brief, cities, places);
+    resolveOut = mergeResolve(resolveOut, extra);
+  }
+  // pool exhausted and still short → one backfill nomination round
+  if (resolveOut.resolved.length < brief.totalDays * dailyMin && resolveOut.successRate >= 0.7) {
     const known = new Set(candidates.map((c) => c.nameLocal));
-    candidates = more.filter((c) => !known.has(c.nameLocal));
-    const extra = await resolveEntities(candidates, brief, cities, places);
-    resolveOut = {
-      resolved: [...resolveOut.resolved, ...extra.resolved],
-      failures: [...resolveOut.failures, ...extra.failures],
-      successRate: (resolveOut.successRate + extra.successRate) / 2,
-    };
+    const more = (await nominateCandidates(brief, claude, target)).filter(
+      (c) => !known.has(c.nameLocal),
+    );
+    resolveOut = mergeResolve(
+      resolveOut,
+      await resolveEntities(more, brief, cities, places),
+    );
   }
 
   // L-07: coverage too thin → do not fake an itinerary.
@@ -176,6 +199,18 @@ export async function* generate(
 }
 
 /* ------------------------------- helpers -------------------------------- */
+
+function mergeResolve(
+  a: Awaited<ReturnType<typeof resolveEntities>>,
+  b: Awaited<ReturnType<typeof resolveEntities>>,
+): Awaited<ReturnType<typeof resolveEntities>> {
+  const total = a.resolved.length + a.failures.length + b.resolved.length + b.failures.length;
+  return {
+    resolved: [...a.resolved, ...b.resolved],
+    failures: [...a.failures, ...b.failures],
+    successRate: total === 0 ? 0 : (a.resolved.length + b.resolved.length) / total,
+  };
+}
 
 function trimToPace(
   resolved: Awaited<ReturnType<typeof resolveEntities>>["resolved"],

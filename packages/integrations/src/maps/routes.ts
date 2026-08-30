@@ -1,6 +1,6 @@
 import { POLICY, guardedCall } from "../base/call.js";
 import type { IntegrationContext } from "../base/context.js";
-import { PRICING } from "../base/cost.js";
+import { MOCK_PRICING, PRICING } from "../base/cost.js";
 import { mockRoute } from "./mock.js";
 import type { RoutesInput, RoutesResult } from "./types.js";
 
@@ -76,9 +76,13 @@ export class RoutesClient {
       source: "routes",
       op: "computeRoutes",
       usd:
-        input.travelMode === "TRANSIT"
-          ? PRICING.routes.computeRoutesTransit
-          : PRICING.routes.computeRoutes,
+        this.ctx.mode === "mock"
+          ? input.travelMode === "TRANSIT"
+            ? MOCK_PRICING.routes.computeRoutesTransit
+            : MOCK_PRICING.routes.computeRoutes
+          : input.travelMode === "TRANSIT"
+            ? PRICING.routes.computeRoutesTransit
+            : PRICING.routes.computeRoutes,
     });
     await this.ctx.cache.set(cacheKey, result, 60 * 60 * 24); // 24h
     return result;

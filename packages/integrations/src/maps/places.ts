@@ -1,6 +1,6 @@
 import { POLICY, guardedCall } from "../base/call.js";
 import type { IntegrationContext } from "../base/context.js";
-import { PRICING } from "../base/cost.js";
+import { MOCK_PRICING, PRICING } from "../base/cost.js";
 import { mockResolvePlace } from "./mock.js";
 import type { PlacesTextSearchInput, ResolvedPlace } from "./types.js";
 
@@ -79,7 +79,10 @@ export class PlacesClient {
     this.ctx.ledger.add({
       source: "places",
       op: "textSearch",
-      usd: PRICING.places.textSearch,
+      usd:
+        this.ctx.mode === "mock"
+          ? MOCK_PRICING.places.textSearch
+          : PRICING.places.textSearch,
       meta: { query: input.query },
     });
     await this.ctx.cache.set(cacheKey, result, 60 * 60 * 24 * 30); // DM-01: 30d

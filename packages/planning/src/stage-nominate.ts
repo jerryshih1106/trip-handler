@@ -95,7 +95,7 @@ function mockCandidates(brief: TripBrief, n: number): Candidate[] {
       nameLocal: `${base.zh}${i >= POOL.length ? " " + (Math.floor(i / POOL.length) + 1) : ""}`,
       nameEn: `${base.en}${i >= POOL.length ? " " + (Math.floor(i / POOL.length) + 1) : ""}`,
       cityIndex,
-      suggestedMinutes: 60 + Math.round(salt * 120),
+      suggestedMinutes: 45 + Math.round(salt * 70),
       activityTags: base.tags,
       reason: {
         zhTW: `符合你的${base.zh}偏好`,

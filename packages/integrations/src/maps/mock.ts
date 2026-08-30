@@ -29,7 +29,8 @@ export function mockResolvePlace(
     regularOpeningHours: Array.from({ length: 7 }, (_, day) => ({
       day,
       open: "09:00",
-      close: hash01(`closes${query}`) < 0.15 ? "16:30" : "18:00",
+      // a minority close early enough to create real schedule pressure (step 6)
+      close: hash01(`closes${query}`) < 0.1 ? "17:00" : "19:00",
     })),
     photoRef: `mockphoto_${query}`,
     googleMapsUri: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`,

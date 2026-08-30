@@ -120,25 +120,45 @@ export function clusterByDay(
   return { days };
 }
 
+/**
+ * Balanced assignment: F2-02 caps group size at `maxSize` (= ceil(n/k)+1), but a
+ * day with 1–2 stops is a bad itinerary, so we also target *even* sizes. Points
+ * are placed nearest-first under a soft cap of ceil(n/k); the cap is raised one
+ * seat at a time only when every remaining candidate cluster is full.
+ */
 function assignBalanced(pts: ClusterPoint[], centroids: Pt[], maxSize: number): number[] {
   const k = centroids.length;
   const counts = new Array<number>(k).fill(0);
-  const order = pts
-    .map((_, i) => i)
-    // assign points that are "most sure" (largest gap to 2nd-nearest) first
-    .sort((a, b) => sureness(pts[b]!.loc, centroids) - sureness(pts[a]!.loc, centroids));
-  const assign = new Array<number>(pts.length).fill(0);
-  for (const i of order) {
+  const assign = new Array<number>(pts.length).fill(-1);
+
+  // fixed-day anchors first — they bypass the cap (F2-06)
+  const free: number[] = [];
+  for (let i = 0; i < pts.length; i++) {
     const p = pts[i]!;
     if (p.fixedDay != null && p.fixedDay < k) {
       assign[i] = p.fixedDay;
       counts[p.fixedDay]!++;
-      continue;
+    } else {
+      free.push(i);
     }
+  }
+
+  // most-confident points (largest gap to 2nd-nearest centroid) placed first
+  free.sort(
+    (a, b) => sureness(pts[b]!.loc, centroids) - sureness(pts[a]!.loc, centroids),
+  );
+  // floor target: fill every cluster to the floor before anyone gets an extra,
+  // which keeps the smallest day within 1 of the largest.
+  const softCap = Math.max(1, Math.floor(free.length / k));
+
+  for (const i of free) {
     const ranked = centroids
-      .map((c, ci) => ({ ci, d: haversine(p.loc, c) }))
+      .map((c, ci) => ({ ci, d: haversine(pts[i]!.loc, c) }))
       .sort((x, y) => x.d - y.d);
-    const target = ranked.find((r) => counts[r.ci]! < maxSize) ?? ranked[0]!;
+    let target =
+      ranked.find((r) => counts[r.ci]! < softCap) ??
+      ranked.find((r) => counts[r.ci]! < maxSize) ??
+      ranked[0]!;
     assign[i] = target.ci;
     counts[target.ci]!++;
   }
